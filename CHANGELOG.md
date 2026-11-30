@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.40.0] - 2026-11-30
+
+### Added
+- **AI detections of third-party cameras recorded by an Ajax NVR (#282).** A camera that is not an Ajax camera has no ONVIF endpoint of its own: its detections only exist on the NVR. When the NVR has such channels, the integration now also subscribes to the NVR's ONVIF events and turns on the detection sensors of the channel concerned, and only of that one. Events are matched to channels by their token, never by their position, which changes when cameras are enrolled again. The detection event entity and the `ajax_camera_detection` event of the NVR now carry the channel name. Ajax cameras keep their direct connection, and the NVR is not counted in the "ONVIF cameras connected" sensor.
+
+### Fixed
+- **The diagnostics download no longer fails on large installations (#282).** Fetching the details of every device could exceed the 60-second limit of the download, which then failed without any message. The details are now fetched for 35 seconds at most; past that, the remaining devices are exported in their short form, and `details_skipped` in the summary says how many.
+
 ## [0.39.4] - 2026-11-23
 
 ### Fixed

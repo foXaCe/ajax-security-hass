@@ -14,7 +14,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from functools import partial
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from .coordinator import AjaxDataCoordinator
@@ -57,7 +57,7 @@ class _DetailBudget:
         if not done:
             self.skipped += 1
             return summary
-        return result
+        return cast(dict[str, Any], result)
 
     async def fetch_list(self, call: Callable[[], Awaitable[list[dict[str, Any]]]]) -> list[dict[str, Any]]:
         """Return the list, or an empty one once the total time is over."""
@@ -65,7 +65,7 @@ class _DetailBudget:
         if not done:
             self.lists_skipped += 1
             return []
-        return result
+        return cast(list[dict[str, Any]], result)
 
 
 async def async_collect_raw_inventory(

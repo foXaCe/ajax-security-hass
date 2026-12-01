@@ -317,7 +317,7 @@ async def get_ajax_raw_data(
 def _redact_timed(ajax_data: dict[str, Any]) -> dict[str, Any]:
     """Redact the dump and add the time the redaction took to its timings."""
     started = time.monotonic()
-    redacted = redact_ajax_data(ajax_data)
+    redacted: dict[str, Any] = redact_ajax_data(ajax_data)
     if isinstance(redacted.get("timings"), dict):
         redacted["timings"]["redaction"] = round(time.monotonic() - started, 1)
     return redacted

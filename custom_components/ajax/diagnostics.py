@@ -23,6 +23,9 @@ _LOGGER = logging.getLogger(__name__)
 # The diagnostics download fails silently past 60 seconds. With many devices
 # the detail calls alone can take longer, as the API client is rate-limited.
 DIAGNOSTICS_DETAIL_BUDGET_SECONDS = 35.0
+# Every API call of the dump, list calls included, stops here, leaving the
+# rest of the 60 seconds for the redaction and the download itself (#282).
+DIAGNOSTICS_TOTAL_BUDGET_SECONDS = 45.0
 
 # Read the integration version straight from the manifest so the value
 # stays accurate across releases without a second source of truth.
@@ -258,10 +261,16 @@ async def get_ajax_raw_data(
         else None
     )
 
+    timings: dict[str, float] = {}
     if coordinator.account:
+        started = time.monotonic()
         inventory = await async_collect_raw_inventory(
-            coordinator, target_device_id, detail_budget=DIAGNOSTICS_DETAIL_BUDGET_SECONDS
+            coordinator,
+            target_device_id,
+            detail_budget=DIAGNOSTICS_DETAIL_BUDGET_SECONDS,
+            total_budget=DIAGNOSTICS_TOTAL_BUDGET_SECONDS,
         )
+        timings = {**inventory["timings"], "api_total": round(time.monotonic() - started, 1)}
         all_devices = inventory["devices"]
         all_cameras = inventory["cameras"]
         all_video_edges = inventory["video_edges"]
@@ -280,6 +289,7 @@ async def get_ajax_raw_data(
             "video_edges": len(all_video_edges),
             "device_types": type_list,
             "details_skipped": inventory["details_skipped"],
+            "lists_skipped": inventory["lists_skipped"],
         }
     else:
         all_devices = []
@@ -292,6 +302,7 @@ async def get_ajax_raw_data(
             "video_edges": 0,
             "device_types": {},
             "details_skipped": 0,
+            "lists_skipped": 0,
         }
 
     return {
@@ -299,7 +310,17 @@ async def get_ajax_raw_data(
         "cameras": all_cameras,
         "video_edges": all_video_edges,
         "summary": summary,
+        "timings": timings,
     }
+
+
+def _redact_timed(ajax_data: dict[str, Any]) -> dict[str, Any]:
+    """Redact the dump and add the time the redaction took to its timings."""
+    started = time.monotonic()
+    redacted = redact_ajax_data(ajax_data)
+    if isinstance(redacted.get("timings"), dict):
+        redacted["timings"]["redaction"] = round(time.monotonic() - started, 1)
+    return redacted
 
 
 def _runtime_diagnostics(coordinator: Any) -> dict[str, Any]:
@@ -326,7 +347,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: AjaxCon
     return {
         "config_entry_data": async_redact_data(entry.data, TO_REDACT),
         "diagnostics": _runtime_diagnostics(coordinator),
-        "ajax_data": redact_ajax_data(ajax_data),
+        "ajax_data": _redact_timed(ajax_data),
     }
 
 
@@ -351,5 +372,5 @@ async def async_get_device_diagnostics(
         "device_info": async_redact_data(device_info, TO_REDACT),
         "config_entry_data": async_redact_data(entry.data, TO_REDACT),
         "diagnostics": _runtime_diagnostics(coordinator),
-        "ajax_data": redact_ajax_data(ajax_data),
+        "ajax_data": _redact_timed(ajax_data),
     }

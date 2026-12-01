@@ -34,7 +34,15 @@ def _coordinator(devices=None, cameras=None, video_edges=None, account=True):
 async def test_returns_empty_inventory_without_account() -> None:
     coord = _coordinator(account=False)
     result = await async_collect_raw_inventory(coord)
-    assert result == {"devices": [], "cameras": [], "video_edges": [], "hub_count": 0, "details_skipped": 0}
+    assert result == {
+        "devices": [],
+        "cameras": [],
+        "video_edges": [],
+        "hub_count": 0,
+        "details_skipped": 0,
+        "lists_skipped": 0,
+        "timings": {},
+    }
 
 
 @pytest.mark.asyncio
@@ -97,3 +105,49 @@ async def test_a_timeout_of_the_call_itself_is_not_counted_as_skipped() -> None:
     result = await async_collect_raw_inventory(coord, detail_budget=30)
     assert result["devices"] == [{"id": "d1"}, {"id": "d2", "full": True}]
     assert result["details_skipped"] == 0
+
+
+@pytest.mark.asyncio
+async def test_total_budget_bounds_the_list_calls_too() -> None:
+    """The detail cap alone left list calls unbounded, so a dump could still pass 60 s (#282)."""
+    coord = _coordinator(
+        devices=[{"id": "d1"}],
+        cameras=[{"id": "c1"}],
+        video_edges=[{"id": "ve1"}],
+    )
+
+    async def slow_devices(_hub: str) -> list:
+        await asyncio.sleep(30)
+        return [{"id": "d1"}]
+
+    coord.api.async_get_devices = AsyncMock(side_effect=slow_devices)
+    result = await asyncio.wait_for(async_collect_raw_inventory(coord, detail_budget=30, total_budget=0.05), timeout=5)
+    assert result["video_edges"] == [{"id": "ve1"}]
+    assert result["devices"] == []
+    assert result["cameras"] == []
+    assert result["lists_skipped"] == 2
+    coord.api.async_get_device.assert_not_awaited()
+    coord.api.async_get_cameras.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_total_budget_also_caps_the_detail_calls() -> None:
+    coord = _coordinator(devices=[{"id": "d1", "full": True}])
+
+    async def slow(_hub: str, device_id: str) -> dict:
+        await asyncio.sleep(30)
+        return {"id": device_id, "full": True}
+
+    coord.api.async_get_device = AsyncMock(side_effect=slow)
+    result = await asyncio.wait_for(async_collect_raw_inventory(coord, detail_budget=30, total_budget=0.05), timeout=5)
+    assert result["devices"] == [{"id": "d1"}]
+    assert result["details_skipped"] == 1
+
+
+@pytest.mark.asyncio
+async def test_reports_the_time_of_each_phase() -> None:
+    coord = _coordinator(devices=[{"id": "d1"}], cameras=[{"id": "c1"}], video_edges=[{"id": "ve1"}])
+    result = await async_collect_raw_inventory(coord)
+    assert set(result["timings"]) == {"video_edges", "devices", "cameras"}
+    assert all(isinstance(v, float) and v >= 0 for v in result["timings"].values())
+    assert result["lists_skipped"] == 0

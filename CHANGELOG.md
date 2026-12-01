@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.40.1] - 2026-12-01
+
+### Fixed
+- **The diagnostics download keeps a safety margin under the 60-second limit (#282).** The 35-second cap of 0.40.0 only covered the device details; the lists of devices, cameras and video edges were not bounded, so a slow API could still make the download fail. Every API call of the download now stops after 45 seconds in total; a list that could not be fetched in time is left out, and `lists_skipped` in the summary says how many. The diagnostics also show, under `timings`, how long each phase and the redaction took.
+
 ## [0.40.0] - 2026-11-30
 
 ### Added

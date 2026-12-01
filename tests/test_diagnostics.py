@@ -260,6 +260,7 @@ async def test_get_ajax_raw_data_aggregates_devices_cameras_video_edges() -> Non
         "video_edges": 2,
         "device_types": {"DoorProtect": 2, "MotionProtect": 1},
         "details_skipped": 0,
+        "lists_skipped": 0,
     }
     assert len(result["devices"]) == 3
     assert len(result["cameras"]) == 1
@@ -322,6 +323,7 @@ async def test_get_ajax_raw_data_returns_zero_summary_without_account() -> None:
         "video_edges": 0,
         "device_types": {},
         "details_skipped": 0,
+        "lists_skipped": 0,
     }
 
 
@@ -397,6 +399,8 @@ async def test_async_get_config_entry_diagnostics_redacts_and_bundles_runtime() 
     assert result["config_entry_data"]["api_key"] == "**REDACTED**"
     # Runtime bundle present.
     assert set(result["diagnostics"].keys()) == {"runtime", "connectivity", "stats", "cache", "spaces"}
+    # Where the time went, to tell the API from the rest when a download is slow (#282).
+    assert set(result["ajax_data"]["timings"]) == {"video_edges", "devices", "cameras", "api_total", "redaction"}
 
 
 def _raw_coordinator() -> SimpleNamespace:
@@ -429,6 +433,7 @@ async def test_get_ajax_raw_data_collects_and_falls_back() -> None:
         "video_edges": 1,
         "device_types": {"DoorProtect": 1, "unknown": 1},
         "details_skipped": 0,
+        "lists_skipped": 0,
     }
     assert {"id": "d2"} in raw["devices"]  # fallback used the light summary
 

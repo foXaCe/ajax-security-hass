@@ -151,3 +151,13 @@ async def test_reports_the_time_of_each_phase() -> None:
     assert set(result["timings"]) == {"video_edges", "devices", "cameras"}
     assert all(isinstance(v, float) and v >= 0 for v in result["timings"].values())
     assert result["lists_skipped"] == 0
+
+
+@pytest.mark.asyncio
+async def test_without_device_details_the_listed_devices_are_kept_as_is() -> None:
+    coord = _coordinator(devices=[{"id": "d1"}, {"id": "d2"}], cameras=[{"id": "c1", "full": True}])
+    result = await async_collect_raw_inventory(coord, device_details=False)
+    assert result["devices"] == [{"id": "d1"}, {"id": "d2"}]
+    coord.api.async_get_device.assert_not_awaited()
+    # Cameras keep their detail call.
+    assert result["cameras"] == [{"id": "c1", "full": True}]

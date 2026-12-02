@@ -73,6 +73,7 @@ async def async_collect_raw_inventory(
     target_device_id: str | None = None,
     detail_budget: float | None = None,
     total_budget: float | None = None,
+    device_details: bool = True,
 ) -> dict[str, Any]:
     """Fetch full raw payloads for devices, cameras and video edges.
 
@@ -83,6 +84,10 @@ async def async_collect_raw_inventory(
     devices and cameras; past it, the light summaries are returned instead.
     ``total_budget`` bounds every API call, list calls included; a list that
     could not be fetched in time is left out and counted in ``lists_skipped``.
+
+    ``device_details=False`` keeps the devices as the hub list returns them,
+    already enriched, without one detail call per device: on an install of a
+    few dozen devices those calls alone take most of the API rate limit.
 
     Returns ``{"devices": [...], "cameras": [...], "video_edges": [...],
     "hub_count": int, "details_skipped": int, "lists_skipped": int,
@@ -139,14 +144,16 @@ async def async_collect_raw_inventory(
         if hub_id:
             hub_count += 1
             try:
-                # First get device list (light)
+                # First get the device list (enriched)
                 devices_list = await budget.fetch_list(partial(coordinator.api.async_get_devices, hub_id))
                 # Then get full details for each device
                 for device_summary in devices_list:
                     device_id = device_summary.get("id")
                     if target_device_id is not None and target_device_id != device_id:
                         continue
-                    if device_id:
+                    if device_id and not device_details:
+                        all_devices.append(device_summary)
+                    elif device_id:
                         try:
                             full_device = await budget.fetch(
                                 partial(coordinator.api.async_get_device, hub_id, device_id), device_summary

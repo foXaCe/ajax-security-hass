@@ -269,6 +269,9 @@ async def get_ajax_raw_data(
             target_device_id,
             detail_budget=DIAGNOSTICS_DETAIL_BUDGET_SECONDS,
             total_budget=DIAGNOSTICS_TOTAL_BUDGET_SECONDS,
+            # The enriched hub list is enough for the whole install; a single
+            # device still gets its detail call.
+            device_details=target_device_id is not None,
         )
         timings = {**inventory["timings"], "api_total": round(time.monotonic() - started, 1)}
         all_devices = inventory["devices"]

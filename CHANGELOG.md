@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.40.2] - 2026-12-02
+
+### Fixed
+- **The diagnostics of the whole installation keep the details of every device (#282).** 0.40.1 bounded the download at 45 seconds, but on an installation of 42 devices that limit was reached every time and the details of up to 41 devices were dropped. The time went into one request per device, which used most of the 60 requests a minute the integration allows itself. The device list returned by the hub already carries each device's details, so the diagnostics of the whole installation now use it as is, without those requests. The diagnostics of a single device still request its details. The time limits stay as a safeguard.
+
 ## [0.40.1] - 2026-12-01
 
 ### Fixed

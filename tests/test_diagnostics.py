@@ -215,7 +215,8 @@ def test_runtime_diagnostics_bundles_all_sections() -> None:
 def _coord_with_api_responses(devices=None, cameras=None, video_edges=None):
     """Build a coordinator with mocked async API methods."""
     api = MagicMock()
-    api.async_get_devices = AsyncMock(return_value=[{"id": d["id"]} for d in (devices or [])])
+    # The hub list is enriched: it already carries each device's details.
+    api.async_get_devices = AsyncMock(return_value=list(devices or []))
     api.async_get_device = AsyncMock(side_effect=lambda hub, did: next(d for d in devices if d["id"] == did))
     api.async_get_cameras = AsyncMock(return_value=[{"id": c["id"]} for c in (cameras or [])])
     api.async_get_camera = AsyncMock(side_effect=lambda hub, cid: next(c for c in cameras if c["id"] == cid))
@@ -425,17 +426,39 @@ async def test_get_ajax_raw_data_collects_and_falls_back() -> None:
     coord = _raw_coordinator()
     entry = SimpleNamespace(runtime_data=coord, data={})
     raw = await diagnostics.get_ajax_raw_data(MagicMock(), entry)
-    # d1 full + d2 fallback summary == 2 devices; camera + video-edge counted.
+    # The whole-install dump keeps the enriched hub list as is (#282).
     assert raw["summary"] == {
         "hubs": 1,
         "devices": 2,
         "cameras": 1,
         "video_edges": 1,
-        "device_types": {"DoorProtect": 1, "unknown": 1},
+        "device_types": {"unknown": 2},
         "details_skipped": 0,
         "lists_skipped": 0,
     }
-    assert {"id": "d2"} in raw["devices"]  # fallback used the light summary
+    assert raw["devices"] == [{"id": "d1"}, {"id": "d2"}]
+    coord.api.async_get_device.assert_not_awaited()
+
+
+async def test_whole_install_diagnostics_send_no_call_per_device() -> None:
+    """42 detail calls took most of the 60 requests a minute the client allows (#282)."""
+    entry, coord = _coord_with_api_responses(
+        devices=[{"id": f"d{i}", "deviceType": "DoorProtect", "model": {"x": i}} for i in range(42)],
+    )
+    raw = await diagnostics.get_ajax_raw_data(hass=MagicMock(), entry=entry)
+    assert len(raw["devices"]) == 42
+    assert raw["devices"][5] == {"id": "d5", "deviceType": "DoorProtect", "model": {"x": 5}}
+    coord.api.async_get_device.assert_not_awaited()
+    assert coord.api.async_get_devices.await_count == 1
+
+
+async def test_device_diagnostics_still_fetch_the_device_details() -> None:
+    coord = _raw_coordinator()
+    entry = SimpleNamespace(runtime_data=coord, data={})
+    device = SimpleNamespace(identifiers={(diagnostics.DOMAIN, "e1_d1")})
+    raw = await diagnostics.get_ajax_raw_data(MagicMock(), entry, device)
+    assert raw["devices"] == [{"id": "d1", "deviceType": "DoorProtect"}]
+    coord.api.async_get_device.assert_awaited_once_with("hub1", "d1")
 
 
 async def test_async_get_device_diagnostics_builds_device_info() -> None:

@@ -1077,6 +1077,25 @@ def test_handler_binary_nvr_channel_targets_linked_camera() -> None:
     assert motion["target_video_edge_id"] == "cam1"
 
 
+def test_handler_binary_new_camera_model_recorded_by_nvr_targets_the_camera() -> None:
+    """#290: an NVR-recorded Superior camera gets its sensors on the camera, not the NVR."""
+    cam = _video_edge("cam1", "Cam", VideoEdgeType.UNKNOWN)
+    cam.channels = [{"id": "0"}]
+    nvr = _video_edge("nvr1", "NVR", VideoEdgeType.NVR)
+    nvr.channels = [
+        {
+            "id": "0",
+            "name": "Cam",
+            "sourceAliases": {"sources": [{"sourceType": "PRIMARY", "type": "S_TURRET_HL_VF", "videoEdgeId": "cam1"}]},
+        },
+    ]
+    edges = {"cam1": cam, "nvr1": nvr}
+    nvr_sensors = VideoEdgeHandler(nvr, edges).get_binary_sensors()
+    assert {s["target_video_edge_id"] for s in nvr_sensors if s["key"] == "motion"} == {"cam1"}
+    # The camera still skips its own copy: the sensors are created once, from the NVR.
+    assert "motion" not in {s["key"] for s in VideoEdgeHandler(cam, edges).get_binary_sensors()}
+
+
 def test_handler_get_sensors_full() -> None:
     ve = _video_edge(ve_type=VideoEdgeType.TURRET)
     ve.mac_address = "AA:BB"
@@ -1253,6 +1272,34 @@ def test_handler_linked_camera_info_resolves_name() -> None:
     channel = {"sourceAliases": {"sources": [{"sourceType": "PRIMARY", "type": "TURRET", "videoEdgeId": "cam1"}]}}
     info = handler._get_linked_camera_info(channel)
     assert info == {"id": "cam1", "name": "MyCam"}
+
+
+@pytest.mark.parametrize("camera_type", ["S_TURRET_HL_VF", "DOORBELL", "INDOOR", "A_FUTURE_MODEL"])
+def test_handler_linked_camera_info_ignores_the_camera_type(camera_type: str) -> None:
+    """A channel is linked by videoEdgeId, not by a hardcoded list of types (#290)."""
+    cam = _video_edge("cam1", "MyCam", VideoEdgeType.UNKNOWN)
+    nvr = _video_edge("nvr1", "NVR", VideoEdgeType.NVR)
+    handler = VideoEdgeHandler(nvr, {"cam1": cam, "nvr1": nvr})
+    channel = {"sourceAliases": {"sources": [{"sourceType": "PRIMARY", "type": camera_type, "videoEdgeId": "cam1"}]}}
+    assert handler._get_linked_camera_info(channel) == {"id": "cam1", "name": "MyCam"}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        # Third-party channel: the primary source is the NVR itself (#282).
+        {"sourceType": "PRIMARY", "type": "NVR_H_2D_AI_8P_AC", "videoEdgeId": "nvr1"},
+        # Incomplete sources cannot designate a camera.
+        {"sourceType": "PRIMARY", "type": "S_TURRET_HL_VF", "videoEdgeId": ""},
+        {"sourceType": "PRIMARY", "type": "S_TURRET_HL_VF"},
+        # Only the primary source can be the camera behind the channel.
+        {"sourceType": "SECONDARY", "type": "S_TURRET_HL_VF", "videoEdgeId": "cam1"},
+    ],
+)
+def test_handler_linked_camera_info_needs_a_distinct_video_edge(source: dict[str, Any]) -> None:
+    nvr = _video_edge("nvr1", "NVR", VideoEdgeType.NVR)
+    handler = VideoEdgeHandler(nvr, {"nvr1": nvr})
+    assert handler._get_linked_camera_info({"sourceAliases": {"sources": [source]}}) is None
 
 
 def test_handler_linked_camera_info_malformed() -> None:

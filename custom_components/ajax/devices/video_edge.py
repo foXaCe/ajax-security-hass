@@ -644,6 +644,13 @@ class VideoEdgeHandler:
 
         Returns dict with camera info {id, name} if this is an NVR channel
         linked to an Ajax camera, None otherwise.
+
+        The primary source's ``videoEdgeId`` is the discriminator, not its
+        ``type``: a channel with an Ajax camera behind it points at that
+        camera's own video edge, while a third-party channel's primary source
+        is the NVR itself (#282). Ignoring the type means new camera models
+        (``S_TURRET_HL_VF``, ``DOORBELL``, …) are linked without a code change
+        (#290).
         """
         if not isinstance(channel, dict):
             return None
@@ -660,21 +667,19 @@ class VideoEdgeHandler:
         if not isinstance(sources, list):
             return None
 
-        # Ajax camera types
-        ajax_camera_types = {"TURRET", "TURRET_HL", "BULLET", "BULLET_HL", "MINIDOME", "MINIDOME_HL"}
-
         for source in sources:
-            if not isinstance(source, dict):
+            if not isinstance(source, dict) or source.get("sourceType") != "PRIMARY":
                 continue
-            if source.get("sourceType") == "PRIMARY":
-                source_type = source.get("type", "")
-                source_ve_id = source.get("videoEdgeId", "")
-                if source_type in ajax_camera_types and source_ve_id != self.video_edge.id:
-                    # Find the camera name from all_video_edges
-                    camera_name = channel.get("name", f"Camera {source_ve_id[:6]}")
-                    if source_ve_id in self._all_video_edges:
-                        camera_name = self._all_video_edges[source_ve_id].name
-                    return {"id": source_ve_id, "name": camera_name}
+            source_ve_id = source.get("videoEdgeId", "")
+            # A third-party channel's primary source is the NVR itself, and a
+            # source without a video edge has no camera at all: neither can be
+            # a linked camera (#282).
+            if not source_ve_id or source_ve_id == self.video_edge.id:
+                continue
+            camera_name = channel.get("name", f"Camera {source_ve_id[:6]}")
+            if source_ve_id in self._all_video_edges:
+                camera_name = self._all_video_edges[source_ve_id].name
+            return {"id": source_ve_id, "name": camera_name}
 
         return None
 

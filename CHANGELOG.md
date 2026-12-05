@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.40.3] - 2026-12-05
+
+### Fixed
+- **AI detection sensors of the new Ajax camera models recorded by an NVR (#290).** A channel was only recognised as carrying an Ajax camera if its source type was one of six hardcoded models, so a Superior camera (`S_TURRET_HL_VF`) or the video doorbell never showed its detection sensors on the camera. The channel is now linked by the video edge its primary source points at, the same discriminator as for third-party channels, so new models need no code change.
+
 ## [0.40.2] - 2026-12-02
 
 ### Fixed

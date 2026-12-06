@@ -189,7 +189,15 @@ class AjaxEventDispatchMixin:
             "armed",
             "disarmed",
             "night_mode",
+            # Leaving night mode is an arm-state change too: the SSE transport
+            # already maps nightmodeoff to night_mode_off, and it must be
+            # silenced by ALARMS_ONLY like the other arm/disarm events
+            # (Issue #289).
+            "night_mode_off",
             "partially_armed",
+            # Group arm/disarm, from the grouparm/groupdisarm tags.
+            "group_armed",
+            "group_disarmed",
             # Legacy keys.
             "nightmodeon",
             "partiallyarmed",

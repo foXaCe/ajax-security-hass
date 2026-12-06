@@ -32,6 +32,13 @@
       "enabled": false
     },
     {
+      "description": "Hold pyotp at the version Home Assistant core pins (pyotp==2.10.0 in package_constraints): hassfest rejects any manifest requirement above it. Raise this ceiling when HA moves its pin.",
+      "matchPackageNames": [
+        "pyotp"
+      ],
+      "allowedVersions": "<=2.10.0"
+    },
+    {
       "description": "Auto-merge non-major updates once CI is green; major updates stay manual for review",
       "matchUpdateTypes": [
         "minor",

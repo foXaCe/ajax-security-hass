@@ -244,6 +244,24 @@ async def test_create_sqs_notification_alarms_only_drops_arming_event(mock_creat
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "action",
+    ["night_mode", "night_mode_off", "group_armed", "group_disarmed"],
+)
+@patch("custom_components.ajax._coordinator_events.async_create")
+async def test_create_sqs_notification_alarms_only_drops_night_and_group_events(mock_create, action: str) -> None:
+    """Every arm-state change is silenced by ALARMS_ONLY, not just plain armed/disarmed.
+
+    Issue #289: leaving night mode (nightmodeoff -> night_mode_off) slipped
+    through and drew a persistent notification every morning, and group
+    arm/disarm had the same gap.
+    """
+    mixin = _make_event_mixin(options={CONF_NOTIFICATION_FILTER: NOTIFICATION_FILTER_ALARMS_ONLY})
+    await mixin._create_sqs_notification(action, "Stéphane", "Maison")
+    mock_create.assert_not_called()
+
+
+@pytest.mark.asyncio
 @patch("custom_components.ajax._coordinator_events.async_create")
 async def test_create_sqs_notification_alarms_only_keeps_alarm_event(mock_create) -> None:
     mixin = _make_event_mixin(options={CONF_NOTIFICATION_FILTER: NOTIFICATION_FILTER_ALARMS_ONLY})

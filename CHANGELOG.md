@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.40.4] - 2026-12-06
+
+### Fixed
+- **The "alarms only" filter no longer lets night-mode-off and group notifications through (#289).** The filter suppressed a hardcoded list of arm-state actions that predates the `night_mode_off`, `group_armed` and `group_disarmed` actions added for the realtime transport. Leaving night mode therefore still produced a persistent "night mode disabled" notification every morning, and group arm/disarm had the same gap. All three are treated as arming events now; the legacy `nightmodeon` / `partiallyarmed` keys are kept.
+
 ## [0.40.3] - 2026-12-05
 
 ### Fixed

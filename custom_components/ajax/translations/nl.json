@@ -374,6 +374,26 @@
       },
       "wings_radio": {
         "name": "Wings-radio"
+      },
+      "video_armed": {
+        "name": "Ingeschakeld",
+        "state_attributes": {
+          "security_mode": {
+            "name": "Beveiligingsmodus",
+            "state": {
+              "armed": "Ingeschakeld",
+              "night_mode": "Nachtmodus",
+              "partially_armed": "Gedeeltelijk ingeschakeld",
+              "disarmed": "Uitgeschakeld"
+            }
+          },
+          "group": {
+            "name": "Groep"
+          }
+        }
+      },
+      "video_armed_in_night_mode": {
+        "name": "Ingeschakeld in nachtmodus"
       }
     },
     "button": {

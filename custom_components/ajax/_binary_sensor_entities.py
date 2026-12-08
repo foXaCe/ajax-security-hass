@@ -220,12 +220,21 @@ class AjaxVideoEdgeBinarySensor(CoordinatorEntity[AjaxDataCoordinator], BinarySe
         if "enabled_by_default" in sensor_desc:
             self._attr_entity_registry_enabled_default = sensor_desc["enabled_by_default"]
 
+        if "entity_category" in sensor_desc:
+            self._attr_entity_category = resolve_entity_category(sensor_desc["entity_category"])
+
     @property
     def is_on(self) -> bool | None:
         """Return true if the binary sensor is on."""
         video_edge = self._get_video_edge()
         if not video_edge:
             return None
+
+        # Values that depend on the space state, such as the arming of a channel.
+        space_value_fn = self._sensor_desc.get("space_value_fn")
+        if space_value_fn:
+            space = self.coordinator.get_space(self._space_id)
+            return space_value_fn(space) if space is not None else None
 
         value_fn = self._sensor_desc.get("value_fn")
         if value_fn:
@@ -254,6 +263,11 @@ class AjaxVideoEdgeBinarySensor(CoordinatorEntity[AjaxDataCoordinator], BinarySe
     def extra_state_attributes(self) -> dict[str, Any] | None:
         """Return extra state attributes (e.g., linked_nvr for cameras recorded by NVR)."""
         attrs = self._sensor_desc.get("extra_state_attributes")
+        space_attributes_fn = self._sensor_desc.get("space_attributes_fn")
+        if space_attributes_fn:
+            space = self.coordinator.get_space(self._space_id)
+            if space is not None:
+                attrs = {**(attrs or {}), **space_attributes_fn(space)}
         return attrs if attrs else None
 
     @property

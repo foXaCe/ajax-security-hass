@@ -374,6 +374,26 @@
       },
       "wings_radio": {
         "name": "Wings-Funk"
+      },
+      "video_armed": {
+        "name": "Scharf",
+        "state_attributes": {
+          "security_mode": {
+            "name": "Sicherheitsmodus",
+            "state": {
+              "armed": "Scharf",
+              "night_mode": "Nachtmodus",
+              "partially_armed": "Teilweise scharf",
+              "disarmed": "Unscharf"
+            }
+          },
+          "group": {
+            "name": "Gruppe"
+          }
+        }
+      },
+      "video_armed_in_night_mode": {
+        "name": "In Nachtmodus scharf"
       }
     },
     "button": {

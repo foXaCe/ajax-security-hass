@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.41.0] - 2026-12-08
+
+### Added
+- **Arming state of each camera (#293).** Every Ajax camera, and every NVR channel recording a third-party camera, now has an "Armed" binary sensor: on when the system or the camera's group is armed, and in night mode only if the camera is armed in night mode. Its attributes give the security mode in force and the camera's group. A second sensor, "Armed in night mode" (diagnostic), shows that setting of the camera. It is read-only: the Ajax API does not allow changing it. Before this, a camera left out of night mode could only be shown as armed from the alarm panel state, which was wrong at night. The sensors are only created when the API reports the setting for the camera.
+
 ## [0.40.4] - 2026-12-06
 
 ### Fixed

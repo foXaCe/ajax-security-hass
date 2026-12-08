@@ -374,6 +374,26 @@
       },
       "wings_radio": {
         "name": "Wings-radio"
+      },
+      "video_armed": {
+        "name": "Larmad",
+        "state_attributes": {
+          "security_mode": {
+            "name": "Säkerhetsläge",
+            "state": {
+              "armed": "Larmad",
+              "night_mode": "Nattläge",
+              "partially_armed": "Delvis larmad",
+              "disarmed": "Avlarmad"
+            }
+          },
+          "group": {
+            "name": "Grupp"
+          }
+        }
+      },
+      "video_armed_in_night_mode": {
+        "name": "Larmad i nattläge"
       }
     },
     "button": {

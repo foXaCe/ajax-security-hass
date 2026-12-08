@@ -23,6 +23,8 @@ from homeassistant.const import (
     UnitOfTime,
 )
 
+from .._camera_arming import arm_in_night_mode, channel_group_name, is_channel_armed, security_mode
+from .._nvr_channels import is_third_party_channel
 from ..models import VideoEdgeType
 
 if TYPE_CHECKING:
@@ -269,6 +271,50 @@ class VideoEdgeHandler:
                 }
             )
 
+        sensors.extend(self._arming_binary_sensors(channels))
+
+        return sensors
+
+    def _arming_binary_sensors(self, channels: list[Any]) -> list[dict[str, Any]]:
+        """Arming state of each channel that reports its night-mode setting (#293).
+
+        An NVR channel recording an Ajax camera is left to that camera, which
+        reports the same settings on its own channel.
+        """
+        sensors: list[dict[str, Any]] = []
+        use_channel_suffix = len(channels) > 1
+        for i, channel in enumerate(channels):
+            if arm_in_night_mode(channel) is None:
+                continue
+            if self.video_edge.video_edge_type == VideoEdgeType.NVR and not is_third_party_channel(
+                self.video_edge, channel
+            ):
+                continue
+            channel_id = channel.get("id", str(i))
+            suffix = f"_{channel_id}" if use_channel_suffix else ""
+            sensors.append(
+                {
+                    "key": f"armed{suffix}",
+                    "translation_key": "video_armed",
+                    "space_value_fn": lambda space, cid=channel_id: is_channel_armed(
+                        space, self._get_channel_by_id(cid)
+                    ),
+                    "space_attributes_fn": lambda space, cid=channel_id: {
+                        "security_mode": security_mode(space),
+                        "group": channel_group_name(space, self._get_channel_by_id(cid)),
+                    },
+                    "enabled_by_default": True,
+                }
+            )
+            sensors.append(
+                {
+                    "key": f"armed_in_night_mode{suffix}",
+                    "translation_key": "video_armed_in_night_mode",
+                    "value_fn": lambda cid=channel_id: arm_in_night_mode(self._get_channel_by_id(cid)),
+                    "enabled_by_default": True,
+                    "entity_category": "diagnostic",
+                }
+            )
         return sensors
 
     def get_sensors(self) -> list[dict[str, Any]]:

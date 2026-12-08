@@ -374,6 +374,26 @@
       },
       "wings_radio": {
         "name": "Wings radio"
+      },
+      "video_armed": {
+        "name": "Armed",
+        "state_attributes": {
+          "security_mode": {
+            "name": "Security mode",
+            "state": {
+              "armed": "Armed",
+              "night_mode": "Night mode",
+              "partially_armed": "Partially armed",
+              "disarmed": "Disarmed"
+            }
+          },
+          "group": {
+            "name": "Group"
+          }
+        }
+      },
+      "video_armed_in_night_mode": {
+        "name": "Armed in night mode"
       }
     },
     "button": {

@@ -316,6 +316,26 @@
       "tilt": {
         "name": "Capteur d'inclinaison"
       },
+      "video_armed": {
+        "name": "Armée",
+        "state_attributes": {
+          "group": {
+            "name": "Groupe"
+          },
+          "security_mode": {
+            "name": "Mode de sécurité",
+            "state": {
+              "armed": "Armé",
+              "disarmed": "Désarmé",
+              "night_mode": "Mode nuit",
+              "partially_armed": "Partiellement armé"
+            }
+          }
+        }
+      },
+      "video_armed_in_night_mode": {
+        "name": "Armée en mode nuit"
+      },
       "video_edge_lid_closed": {
         "name": "Couvercle",
         "state": {
@@ -374,26 +394,6 @@
       },
       "wings_radio": {
         "name": "Radio Wings"
-      },
-      "video_armed": {
-        "name": "Armée",
-        "state_attributes": {
-          "security_mode": {
-            "name": "Mode de sécurité",
-            "state": {
-              "armed": "Armé",
-              "night_mode": "Mode nuit",
-              "partially_armed": "Partiellement armé",
-              "disarmed": "Désarmé"
-            }
-          },
-          "group": {
-            "name": "Groupe"
-          }
-        }
-      },
-      "video_armed_in_night_mode": {
-        "name": "Armée en mode nuit"
       }
     },
     "button": {

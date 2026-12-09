@@ -316,6 +316,26 @@
       "tilt": {
         "name": "Нахил"
       },
+      "video_armed": {
+        "name": "Під охороною",
+        "state_attributes": {
+          "group": {
+            "name": "Група"
+          },
+          "security_mode": {
+            "name": "Режим охорони",
+            "state": {
+              "armed": "Під охороною",
+              "disarmed": "Знято з охорони",
+              "night_mode": "Нічний режим",
+              "partially_armed": "Частково під охороною"
+            }
+          }
+        }
+      },
+      "video_armed_in_night_mode": {
+        "name": "Під охороною в нічному режимі"
+      },
       "video_edge_lid_closed": {
         "name": "Кришка",
         "state": {
@@ -374,26 +394,6 @@
       },
       "wings_radio": {
         "name": "Wings радіо"
-      },
-      "video_armed": {
-        "name": "Під охороною",
-        "state_attributes": {
-          "security_mode": {
-            "name": "Режим охорони",
-            "state": {
-              "armed": "Під охороною",
-              "night_mode": "Нічний режим",
-              "partially_armed": "Частково під охороною",
-              "disarmed": "Знято з охорони"
-            }
-          },
-          "group": {
-            "name": "Група"
-          }
-        }
-      },
-      "video_armed_in_night_mode": {
-        "name": "Під охороною в нічному режимі"
       }
     },
     "button": {

@@ -316,6 +316,26 @@
       "tilt": {
         "name": "Sensor de inclinación"
       },
+      "video_armed": {
+        "name": "Armada",
+        "state_attributes": {
+          "group": {
+            "name": "Grupo"
+          },
+          "security_mode": {
+            "name": "Modo de seguridad",
+            "state": {
+              "armed": "Armado",
+              "disarmed": "Desarmado",
+              "night_mode": "Modo noche",
+              "partially_armed": "Parcialmente armado"
+            }
+          }
+        }
+      },
+      "video_armed_in_night_mode": {
+        "name": "Armada en modo noche"
+      },
       "video_edge_lid_closed": {
         "name": "Tapa",
         "state": {
@@ -374,26 +394,6 @@
       },
       "wings_radio": {
         "name": "Radio Wings"
-      },
-      "video_armed": {
-        "name": "Armada",
-        "state_attributes": {
-          "security_mode": {
-            "name": "Modo de seguridad",
-            "state": {
-              "armed": "Armado",
-              "night_mode": "Modo noche",
-              "partially_armed": "Parcialmente armado",
-              "disarmed": "Desarmado"
-            }
-          },
-          "group": {
-            "name": "Grupo"
-          }
-        }
-      },
-      "video_armed_in_night_mode": {
-        "name": "Armada en modo noche"
       }
     },
     "button": {

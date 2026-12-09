@@ -20,6 +20,8 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import PERCENTAGE, UnitOfTemperature
 from homeassistant.helpers.entity import EntityCategory
 
+from .._camera_arming import device_group_name, is_device_armed, security_mode
+
 if TYPE_CHECKING:
     from ..models import AjaxDevice
 
@@ -175,6 +177,28 @@ class AjaxDeviceHandler(ABC):
             "value_fn": lambda: self.device.attributes.get("tampered", False),
             "enabled_by_default": enabled_by_default,
         }
+
+    def _arming_binary_sensors(self) -> list[dict[str, Any]]:
+        """Build the "Armed" binary sensor of a detector (Issue #293).
+
+        Only for detectors that report their night-mode setting: they are the
+        ones that follow the system's arming.
+        """
+        if "night_mode_arm" not in self.device.attributes:
+            return []
+        device_id = self.device.id
+        return [
+            {
+                "key": "armed",
+                "translation_key": "video_armed",
+                "space_value_fn": lambda space: is_device_armed(space, space.devices.get(device_id)),
+                "space_attributes_fn": lambda space: {
+                    "security_mode": security_mode(space),
+                    "group": device_group_name(space, space.devices.get(device_id)),
+                },
+                "enabled_by_default": True,
+            }
+        ]
 
     def _temperature_sensor(
         self,

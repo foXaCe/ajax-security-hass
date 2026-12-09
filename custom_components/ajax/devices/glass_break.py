@@ -57,6 +57,7 @@ class GlassBreakHandler(AjaxDeviceHandler):
         # Tamper / Couvercle
         sensors.append(self._tamper_binary_sensor())
 
+        sensors.extend(self._arming_binary_sensors())
         return sensors
 
     def get_sensors(self) -> list[dict[str, Any]]:

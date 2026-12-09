@@ -1,4 +1,4 @@
-"""Arming state of a video channel (Ajax camera or NVR channel).
+"""Arming state of video channels and hub detectors (Issue #293).
 
 The API gives each channel a ``spaceSettings`` block with its security group
 and whether it is armed in night mode (``armInNightMode``), but no arming
@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 from .models import GroupState, SecurityState
 
 if TYPE_CHECKING:
-    from .models import AjaxSpace
+    from .models import AjaxDevice, AjaxSpace
 
 MODE_ARMED = "armed"
 MODE_NIGHT = "night_mode"
@@ -84,4 +84,35 @@ def channel_group_name(space: AjaxSpace, channel: Any) -> str | None:
     """Return the name of the channel's security group, if known."""
     group_id = channel_group_id(channel)
     group = space.groups.get(group_id) if group_id else None
+    return group.name if group is not None else None
+
+
+def is_device_armed(space: AjaxSpace, device: AjaxDevice | None) -> bool | None:
+    """Return whether a hub detector is armed now, None while unknown.
+
+    Same rules as a camera, plus the detector's own settings: a bypassed
+    detector is never armed, an "always active" one always is.
+    """
+    if device is None:
+        return None
+    if device.bypassed:
+        return False
+    if device.attributes.get("always_active") is True:
+        return True
+    group = space.groups.get(device.group_id) if device.group_id else None
+    if group is not None and group.state == GroupState.ARMED:
+        return True
+    mode = security_mode(space)
+    if mode == MODE_ARMED:
+        return True
+    if mode == MODE_NIGHT:
+        return device.attributes.get("night_mode_arm") is True
+    if mode is None:
+        return None
+    return False
+
+
+def device_group_name(space: AjaxSpace, device: AjaxDevice | None) -> str | None:
+    """Return the name of the detector's security group, if known."""
+    group = space.groups.get(device.group_id) if device is not None and device.group_id else None
     return group.name if group is not None else None

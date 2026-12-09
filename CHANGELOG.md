@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.42.0] - 2026-12-09
+
+### Added
+- **Arming state of each detector (#293).** Motion, opening, glass-break detectors and transmitters that report their night-mode setting now have an "Armed" binary sensor, like the cameras: on when the system or the detector's group is armed, and in night mode only if the detector is armed in night mode. A bypassed detector reads as not armed, and an "always active" one as armed. Its attributes give the security mode in force and the detector's group.
+
 ## [0.41.0] - 2026-12-08
 
 ### Added

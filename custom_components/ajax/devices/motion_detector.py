@@ -53,6 +53,7 @@ class MotionDetectorHandler(AjaxDeviceHandler):
                 }
             )
 
+        sensors.extend(self._arming_binary_sensors())
         return sensors
 
     def get_sensors(self) -> list[dict[str, Any]]:

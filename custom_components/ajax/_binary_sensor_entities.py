@@ -90,6 +90,12 @@ class AjaxBinarySensor(CoordinatorEntity[AjaxDataCoordinator], BinarySensorEntit
         if not device:
             return None
 
+        # Values that depend on the space state, such as the arming of a detector.
+        space_value_fn = self._sensor_desc.get("space_value_fn")
+        if space_value_fn:
+            space = self.coordinator.get_space(self._space_id)
+            return space_value_fn(space) if space is not None else None
+
         # Use value_fn from sensor description
         value_fn = self._sensor_desc.get("value_fn")
         if value_fn:
@@ -103,6 +109,15 @@ class AjaxBinarySensor(CoordinatorEntity[AjaxDataCoordinator], BinarySensorEntit
                 )
                 return None
         return None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Return attributes that depend on the space state."""
+        space_attributes_fn = self._sensor_desc.get("space_attributes_fn")
+        if not space_attributes_fn:
+            return None
+        space = self.coordinator.get_space(self._space_id)
+        return space_attributes_fn(space) if space is not None else None
 
     @property
     def available(self) -> bool:

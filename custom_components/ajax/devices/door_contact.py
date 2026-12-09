@@ -99,6 +99,7 @@ class DoorContactHandler(AjaxDeviceHandler):
                 }
             )
 
+        sensors.extend(self._arming_binary_sensors())
         return sensors
 
     def get_sensors(self) -> list[dict[str, Any]]:
@@ -301,6 +302,7 @@ class WireInputHandler(DoorContactHandler):
         if self.device.attributes.get("wiring_type") == "TWO_EOL":
             sensors.append(self._tamper_binary_sensor())
 
+        sensors.extend(self._arming_binary_sensors())
         return sensors
 
     def get_sensors(self) -> list[dict[str, Any]]:

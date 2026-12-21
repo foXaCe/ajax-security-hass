@@ -7,6 +7,7 @@
 # install unresolvable (that is what kept the CI tests job disabled). Only
 # declare what phcc does not already pull in.
 pytest-homeassistant-custom-component>=0.13.375
+habluetooth<10  # 10.x drops recover_adapter, still patched by the test plugin
 
 # Not provided by phcc:
 pytest-mock

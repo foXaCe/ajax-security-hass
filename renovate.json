@@ -53,6 +53,11 @@
       "matchUpdateTypes": ["minor", "major"],
       "automerge": true,
       "platformAutomerge": true
+    },
+    {
+      "description": "habluetooth 10 drops recover_adapter, which the Home Assistant test plugin still patches; every test fails with it. Remove once the plugin supports it.",
+      "matchDepNames": ["habluetooth"],
+      "allowedVersions": "<10"
     }
   ]
 }
